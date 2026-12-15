@@ -1,14 +1,23 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'drink_type.dart';
 
 void _showPresetSizesSheet(BuildContext context, DrinkType drink) {
+  final customAmountController = TextEditingController();
+
   showModalBottomSheet(
     context: context,
+    isScrollControlled: true,
     showDragHandle: true,
     builder: (context) {
       return SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 24.0),
+          padding: EdgeInsets.fromLTRB(
+            16.0,
+            0.0,
+            16.0,
+            24.0 + MediaQuery.of(context).viewInsets.bottom,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -40,6 +49,35 @@ void _showPresetSizesSheet(BuildContext context, DrinkType drink) {
                     child: Text("$formattedSize ml"),
                   );
                 }).toList(),
+              ),
+              const SizedBox(height: 20.0),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: customAmountController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                      ],
+                      decoration: const InputDecoration(
+                        labelText: "Inna ilość",
+                        suffixText: "ml",
+                        border: OutlineInputBorder(),
+                      ),
+                      onSubmitted: (_) {
+                        // Logika zatwierdzenia niestandardowej wartości w kolejnych issues
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12.0),
+                  FilledButton(
+                    onPressed: () {
+                      // Logika zatwierdzenia niestandardowej wartości w kolejnych issues
+                    },
+                    child: const Text("Dodaj"),
+                  ),
+                ],
               ),
             ],
           ),
