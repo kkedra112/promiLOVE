@@ -1,6 +1,54 @@
 import 'package:material_ui/material_ui.dart';
 import 'drink_type.dart';
 
+void _showPresetSizesSheet(BuildContext context, DrinkType drink) {
+  showModalBottomSheet(
+    context: context,
+    showDragHandle: true,
+    builder: (context) {
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(drink.iconData, size: 28.0),
+                  const SizedBox(width: 12.0),
+                  Text(
+                    drink.name,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16.0),
+              Wrap(
+                spacing: 12.0,
+                runSpacing: 12.0,
+                children: drink.presetSizes.map((size) {
+                  final formattedSize = size % 1 == 0
+                      ? size.toInt().toString()
+                      : size.toString();
+                  return FilledButton.tonal(
+                    onPressed: () {
+                      // Logika dodania wpisu w kolejnych issues
+                    },
+                    child: Text("$formattedSize ml"),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
 void showAddDrinkPage(BuildContext context) {
   Navigator.of(context).push(
     MaterialPageRoute(
@@ -32,9 +80,7 @@ void showAddDrinkPage(BuildContext context) {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text("Zawartość alkoholu: $alcoholPercent%"),
-                onTap: () {
-                  // Obsługa kliknięcia napoju w kolejnych issues
-                },
+                onTap: () => _showPresetSizesSheet(context, drink),
               ),
             );
           },
