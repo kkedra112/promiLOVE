@@ -1,22 +1,52 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'drink_entry.dart';
 import 'drink_type.dart';
 
-void _showPresetSizesSheet(BuildContext context, DrinkType drink) {
+void _addDrinkAndClose(
+  BuildContext sheetContext,
+  BuildContext pageContext,
+  DrinkType drink,
+  double volume,
+  void Function(DrinkEntry) onAddDrink,
+) {
+  final entry = DrinkEntry(
+    drinkType: drink,
+    volume: volume,
+    timeOfDrink: DateTime.now(),
+  );
+  onAddDrink(entry);
+  Navigator.of(sheetContext).pop();
+  Navigator.of(pageContext).pop();
+}
+
+void _showPresetSizesSheet(
+  BuildContext pageContext,
+  DrinkType drink,
+  void Function(DrinkEntry) onAddDrink,
+) {
   final customAmountController = TextEditingController();
 
+  void submitCustomAmount(BuildContext sheetContext) {
+    final text = customAmountController.text.trim();
+    final volume = double.tryParse(text);
+    if (volume != null && volume > 0) {
+      _addDrinkAndClose(sheetContext, pageContext, drink, volume, onAddDrink);
+    }
+  }
+
   showModalBottomSheet(
-    context: context,
+    context: pageContext,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (context) {
+    builder: (sheetContext) {
       return SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             16.0,
             0.0,
             16.0,
-            24.0 + MediaQuery.of(context).viewInsets.bottom,
+            24.0 + MediaQuery.of(sheetContext).viewInsets.bottom,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -28,7 +58,7 @@ void _showPresetSizesSheet(BuildContext context, DrinkType drink) {
                   const SizedBox(width: 12.0),
                   Text(
                     drink.name,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -44,7 +74,13 @@ void _showPresetSizesSheet(BuildContext context, DrinkType drink) {
                       : size.toString();
                   return FilledButton.tonal(
                     onPressed: () {
-                      // Logika dodania wpisu w kolejnych issues
+                      _addDrinkAndClose(
+                        sheetContext,
+                        pageContext,
+                        drink,
+                        size,
+                        onAddDrink,
+                      );
                     },
                     child: Text("$formattedSize ml"),
                   );
@@ -65,16 +101,12 @@ void _showPresetSizesSheet(BuildContext context, DrinkType drink) {
                         suffixText: "ml",
                         border: OutlineInputBorder(),
                       ),
-                      onSubmitted: (_) {
-                        // Logika zatwierdzenia niestandardowej wartości w kolejnych issues
-                      },
+                      onSubmitted: (_) => submitCustomAmount(sheetContext),
                     ),
                   ),
                   const SizedBox(width: 12.0),
                   FilledButton(
-                    onPressed: () {
-                      // Logika zatwierdzenia niestandardowej wartości w kolejnych issues
-                    },
+                    onPressed: () => submitCustomAmount(sheetContext),
                     child: const Text("Dodaj"),
                   ),
                 ],
@@ -87,16 +119,19 @@ void _showPresetSizesSheet(BuildContext context, DrinkType drink) {
   );
 }
 
-void showAddDrinkPage(BuildContext context) {
+void showAddDrinkPage(
+  BuildContext context, {
+  required void Function(DrinkEntry) onAddDrink,
+}) {
   Navigator.of(context).push(
     MaterialPageRoute(
-      builder: (context) => Scaffold(
+      builder: (pageContext) => Scaffold(
         appBar: AppBar(
           title: const Text("Dodaj napój"),
           titleSpacing: 0.0,
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          backgroundColor: Theme.of(pageContext).colorScheme.primaryContainer,
           toolbarHeight: 48.0,
-          shadowColor: Theme.of(context).colorScheme.shadow,
+          shadowColor: Theme.of(pageContext).colorScheme.shadow,
           elevation: 4.0,
           surfaceTintColor: const Color(0x00000000),
         ),
@@ -118,7 +153,7 @@ void showAddDrinkPage(BuildContext context) {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text("Zawartość alkoholu: $alcoholPercent%"),
-                onTap: () => _showPresetSizesSheet(context, drink),
+                onTap: () => _showPresetSizesSheet(pageContext, drink, onAddDrink),
               ),
             );
           },

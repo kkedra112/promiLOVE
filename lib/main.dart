@@ -1,21 +1,21 @@
-import 'package:flutter/services.dart'; // Disables phone rotation
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:cupertino_ui/cupertino_ui.dart'; // The cool iphone page transition
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'add_drink_page.dart';
-import "settings_page.dart";
+import 'drink_entry.dart';
+import 'settings_page.dart';
 
 const double addButtonSize = 80;
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);  // No phone rotation
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -25,8 +25,8 @@ class MyApp extends StatelessWidget {
         pageTransitionsTheme: PageTransitionsTheme(
           builders: {
             TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-          }
-        )
+          },
+        ),
       ),
       home: const HomeScreen(title: 'Alkoholove'),
     );
@@ -42,13 +42,12 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _counter = 0;
+  final List<DrinkEntry> _entries = [];
 
-  void _incrementCounter() {
+  void _addDrinkEntry(DrinkEntry entry) {
     setState(() {
-      _counter++;
-    }
-    );
+      _entries.add(entry);
+    });
   }
 
   @override
@@ -57,12 +56,16 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: Text(widget.title),
         backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-        actions: [IconButton(
-          onPressed: () => showSettingsPage(context),
-          icon: Icon(Icons.settings_rounded), iconSize: 28,)],
+        actions: [
+          IconButton(
+            onPressed: () => showSettingsPage(context),
+            icon: Icon(Icons.settings_rounded),
+            iconSize: 28,
+          ),
+        ],
         toolbarHeight: 48.0,
         shadowColor: Theme.of(context).colorScheme.shadow,
-        elevation: 4.0
+        elevation: 4.0,
       ),
       body: Center(
         child: Column(
@@ -78,11 +81,11 @@ class _HomeScreenState extends State<HomeScreen> {
         child: FloatingActionButton(
           shape: CircleBorder(),
           backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-          onPressed: () => showAddDrinkPage(context),
+          onPressed: () => showAddDrinkPage(context, onAddDrink: _addDrinkEntry),
           elevation: 4.0,
-          child: Icon(Icons.add_rounded, size: addButtonSize/2),
-        )
-      )
+          child: Icon(Icons.add_rounded, size: addButtonSize / 2),
+        ),
+      ),
     );
   }
 }
