@@ -50,6 +50,21 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  String _formatTime(DateTime time) {
+    final hour = time.hour.toString().padLeft(2, '0');
+    final minute = time.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
+
+  String _formatVolume(double volume) {
+    return volume % 1 == 0 ? volume.toInt().toString() : volume.toString();
+  }
+
+  String _formatAlcoholPercent(double alcoholContent) {
+    final percent = alcoholContent * 100;
+    return percent.toStringAsFixed(percent % 1 == 0 ? 0 : 1);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -67,14 +82,39 @@ class _HomeScreenState extends State<HomeScreen> {
         shadowColor: Theme.of(context).colorScheme.shadow,
         elevation: 4.0,
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: .center,
-          children: [
-            const Text('tu bedzie wykres i logi'),
-          ],
-        ),
-      ),
+      body: _entries.isEmpty
+          ? const Center(
+              child: Text('Brak dodanych napojów'),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 100.0),
+              itemCount: _entries.length,
+              itemBuilder: (context, index) {
+                final entry = _entries[_entries.length - 1 - index];
+                final drink = entry.drinkType;
+                final volumeText = _formatVolume(entry.volume);
+                final alcoholText = _formatAlcoholPercent(drink.alcoholContent);
+                final timeText = _formatTime(entry.timeOfDrink);
+
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12.0),
+                  child: ListTile(
+                    leading: Icon(drink.iconData, size: 32.0),
+                    title: Text(
+                      drink.name,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text('$alcoholText% • $volumeText ml'),
+                    trailing: Text(
+                      timeText,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
       floatingActionButton: SizedBox(
         width: addButtonSize,
         height: addButtonSize,
